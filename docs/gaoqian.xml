@@ -65,5 +65,8 @@ AI Generated</description>
     </itunes:owner>
     <managingEditor>chenweifangvv@gmail.com</managingEditor>
     <webMaster>chenweifangvv@gmail.com</webMaster>
+    <itunes:category text="Business">
+      <itunes:category text="Entrepreneurship" />
+    </itunes:category>
   </channel>
 </rss>
