@@ -15,10 +15,14 @@ FEEDS = [
     (
         "https://muse.ai/podcasts/feed/1472101435991678/04207ca4-dcf1-4aca-a79a-61de1f4c1f9f",
         Path("docs/gaoqian.xml"),
+        "Business",
+        "Entrepreneurship",
     ),
     (
         "https://muse.ai/podcasts/feed/1472101435991678/682b1d2f-6d6d-4d53-a115-9f33b5aff3db",
         Path("docs/fengxiang.xml"),
+        "Society & Culture",
+        None,
     ),
 ]
 
@@ -67,7 +71,7 @@ def fetch(url):
     raise RuntimeError(f"Failed to fetch {url}: {last_error}")
 
 
-def transform(xml_bytes):
+def transform(xml_bytes, category, subcategory=None):
     root = ET.fromstring(xml_bytes)
     channel = root.find("channel")
     if channel is None:
@@ -83,6 +87,15 @@ def transform(xml_bytes):
     set_text(channel, "managingEditor", EMAIL)
     set_text(channel, "webMaster", EMAIL)
 
+    # Replace any existing channel category with the configured category.
+    for existing_category in channel.findall(itunes("category")):
+        channel.remove(existing_category)
+    category_element = ET.SubElement(channel, itunes("category"))
+    category_element.set("text", category)
+    if subcategory:
+        subcategory_element = ET.SubElement(category_element, itunes("category"))
+        subcategory_element.set("text", subcategory)
+
     # Add the author to every episode. Existing GUID elements are left untouched.
     for item in channel.findall("item"):
         set_text(item, itunes("author"), AUTHOR)
@@ -92,8 +105,8 @@ def transform(xml_bytes):
 
 
 def main():
-    for url, output_path in FEEDS:
-        output = transform(fetch(url))
+    for url, output_path, category, subcategory in FEEDS:
+        output = transform(fetch(url), category, subcategory)
         output_path.parent.mkdir(parents=True, exist_ok=True)
         output_path.write_bytes(output)
         print(f"Wrote {output_path} from {url}")
